@@ -16,6 +16,18 @@ By default, the server uses persistent local PGlite storage at `.data/postgres`.
 
 The local server binds to `127.0.0.1` by default. Set `HOST` only when intentionally exposing it on a trusted network; public deployment requires HTTPS and secure hosting.
 
+## Deploy to Netlify
+
+The Netlify configuration publishes only the static storefront and routes `/api/*` to a Netlify Function. The function requires a persistent hosted PostgreSQL database; the local PGlite database and `.data` folder are not deployed.
+
+1. Create a hosted PostgreSQL database and keep its connection string. A pooled connection string is recommended for serverless functions.
+2. In Netlify, import the public GitHub repository `dicarlos-maker/kwikcommand-app`. The committed `netlify.toml` configures the build and function directories.
+3. In the Netlify site's environment-variable settings, add `DATABASE_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` (at least 24 characters), and `PUBLIC_BASE_URL` (the site's HTTPS origin, for example `https://your-site.netlify.app`). Keep secrets in Netlify, not in Git.
+4. Deploy or trigger a redeploy. The function applies database migrations and seeds the platform-admin account on its first request.
+5. Test the public storefront and sign in to the platform-admin page. Check function logs in Netlify if an API request fails.
+
+The deployed site uses a separate database from local development. Existing local shop, product, and order data is not copied automatically.
+
 ## Included workflows
 
 - **Platform admin:** can add shops without a fixed application-level shop limit, invite each owner, view shop counts/order totals, pause/reactivate shops, renew an unused/expired invitation, and download a QR code for each shop's public ordering page.

@@ -5,15 +5,19 @@ const path = require("node:path");
 const { Pool } = require("pg");
 
 const ROOT = __dirname;
-const MIGRATIONS_DIRECTORY = path.join(ROOT, "migrations");
 const LOCAL_DATABASE_DIRECTORY = path.join(ROOT, ".data", "postgres");
 
 function createDatabase(options = {}) {
   const databaseUrl = options.databaseUrl || process.env.DATABASE_URL;
+  const migrationsDirectory = options.migrationsDirectory || path.join(ROOT, "migrations");
   const usePostgres = Boolean(databaseUrl);
   let client;
   if (usePostgres) {
-    client = new Pool({ connectionString: databaseUrl, ssl: options.ssl });
+    client = new Pool({
+      connectionString: databaseUrl,
+      ssl: options.ssl,
+      max: options.poolMax
+    });
   } else {
     const { PGlite } = require("@electric-sql/pglite");
     client = new PGlite(options.dataDirectory || process.env.PGLITE_DATA_DIR || LOCAL_DATABASE_DIRECTORY);
@@ -47,34 +51,49 @@ function createDatabase(options = {}) {
   }
 
   async function migrate() {
-    const migrationFiles = fs.readdirSync(MIGRATIONS_DIRECTORY)
+    const migrationFiles = fs.readdirSync(migrationsDirectory)
       .filter(file => /^\d+_.+\.sql$/.test(file))
       .sort();
-    await query("CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())");
+    const connection = usePostgres ? await client.connect() : null;
+    const migrationQuery = connection
+      ? (text, values) => connection.query(text, values)
+      : query;
 
-    for (const file of migrationFiles) {
-      const applied = await query("SELECT 1 FROM schema_migrations WHERE name = $1", [file]);
-      if (applied.rows.length) continue;
+    try {
+      if (connection) {
+        await migrationQuery("SELECT pg_advisory_lock(hashtext('kwikcommande:migrations'))");
+      }
+      await migrationQuery("CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())");
 
-      const migration = fs.readFileSync(path.join(MIGRATIONS_DIRECTORY, file), "utf8");
-      if (usePostgres) {
-        const connection = await client.connect();
+      for (const file of migrationFiles) {
+        const applied = await migrationQuery("SELECT 1 FROM schema_migrations WHERE name = $1", [file]);
+        if (applied.rows.length) continue;
+
+        const migration = fs.readFileSync(path.join(migrationsDirectory, file), "utf8");
+        if (connection) {
+          await migrationQuery("BEGIN");
+          try {
+            await migrationQuery(migration);
+            await migrationQuery("INSERT INTO schema_migrations (name) VALUES ($1)", [file]);
+            await migrationQuery("COMMIT");
+          } catch (error) {
+            await migrationQuery("ROLLBACK");
+            throw error;
+          }
+        } else {
+          await client.transaction(async transaction => {
+            await transaction.exec(migration);
+            await transaction.query("INSERT INTO schema_migrations (name) VALUES ($1)", [file]);
+          });
+        }
+      }
+    } finally {
+      if (connection) {
         try {
-          await connection.query("BEGIN");
-          await connection.query(migration);
-          await connection.query("INSERT INTO schema_migrations (name) VALUES ($1)", [file]);
-          await connection.query("COMMIT");
-        } catch (error) {
-          await connection.query("ROLLBACK");
-          throw error;
+          await migrationQuery("SELECT pg_advisory_unlock(hashtext('kwikcommande:migrations'))");
         } finally {
           connection.release();
         }
-      } else {
-        await client.transaction(async transaction => {
-          await transaction.exec(migration);
-          await transaction.query("INSERT INTO schema_migrations (name) VALUES ($1)", [file]);
-        });
       }
     }
     initialized = true;
