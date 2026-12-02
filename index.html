@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f7f5">
+  <title>KwikCommande — Votre commerce, simplement</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigation principale">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">K</div>
+        <div class="brand-name">kwik<span>commande</span></div>
+      </div>
+      <div class="workspace-label">Commerces et restaurants</div>
+      <nav class="nav-list">
+        <button class="nav-link" data-page="dashboard"><span class="nav-icon">⌂</span><span class="nav-text">Vue d'ensemble</span></button>
+        <button class="nav-link" data-page="orders"><span class="nav-icon">▤</span><span class="nav-text">Commandes</span><span class="nav-count" id="pending-count">0</span></button>
+        <button class="nav-link" data-page="products"><span class="nav-icon">▦</span><span class="nav-text">Produits</span></button>
+        <button class="nav-link active" data-page="storefront"><span class="nav-icon">◉</span><span class="nav-text">Boutiques</span></button>
+        <button class="nav-link" data-page="admin" id="admin-nav"><span class="nav-icon">▣</span><span class="nav-text">Admin plateforme</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="plan-card">
+          <div class="plan-row"><span>Votre espace</span><span class="plan-tag">DÉMO</span></div>
+          <p id="workspace-description">Connectez-vous pour gérer votre catalogue et vos commandes.</p>
+        </div>
+        <div class="profile">
+          <div class="avatar">GP</div>
+          <div class="profile-info">
+            <div class="profile-name" id="profile-user-name">Visiteur</div>
+            <div class="profile-email" id="profile-shop-name">KwikCommande</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="crumb"><span>Espace boutique</span><span aria-hidden="true"> / </span><strong id="breadcrumb">Vue d'ensemble</strong></div>
+        <div class="top-actions">
+          <select class="shop-picker" id="merchant-shop-select" aria-label="Choisir l'espace marchand" style="display:none" hidden></select>
+          <button class="store-switch" id="store-status" type="button" aria-label="Modifier l'état de la boutique"><span class="store-dot"></span><span>Ouvert</span><span>⌄</span></button>
+          <button class="icon-button mobile-menu" type="button" aria-label="Aller à la boutique" data-go="storefront">◉</button>
+          <button class="icon-button" type="button" aria-label="Notifications" id="notification-button">♧</button>
+          <button class="secondary-button" type="button" id="auth-open">Se connecter</button>
+          <button class="secondary-button" type="button" id="auth-logout" hidden>Se déconnecter</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="page" id="page-dashboard">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow" id="current-date"></div>
+              <h1>Bonjour, bienvenue 👋</h1>
+              <p class="subtitle">Voici ce qui se passe dans votre commerce aujourd'hui.</p>
+            </div>
+            <button class="primary-button" type="button" data-go="storefront">↗ <span>Voir ma boutique</span></button>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-label"><span>Ventes du jour</span><span class="stat-icon">◈</span></div><div class="stat-value" id="stat-sales">0 FCFA</div><div class="stat-trend">Commandes terminées aujourd'hui</div></article>
+            <article class="stat-card"><div class="stat-label"><span>Commandes</span><span class="stat-icon">▤</span></div><div class="stat-value" id="stat-orders">0</div><div class="stat-trend" id="stat-pending">0 à traiter</div></article>
+            <article class="stat-card"><div class="stat-label"><span>Panier moyen</span><span class="stat-icon">⌑</span></div><div class="stat-value" id="stat-average">0 FCFA</div><div class="stat-trend neutral">Sur les commandes reçues</div></article>
+            <article class="stat-card"><div class="stat-label"><span>Produits actifs</span><span class="stat-icon">▦</span></div><div class="stat-value" id="stat-products">0</div><div class="stat-trend neutral">Dans votre catalogue</div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-head"><div><div class="panel-title">Activité des ventes</div><div class="panel-caption">Commandes sur les 7 derniers jours</div></div><button class="secondary-button" type="button">Cette semaine⌄</button></div>
+              <div class="chart-wrap">
+                <div class="chart" aria-label="Graphique des ventes de la semaine" id="sales-chart"></div>
+                <div class="chart-legend"><span><i class="legend-dot current"></i>Cette semaine</span><span><i class="legend-dot"></i>Semaine passée</span></div>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><div><div class="panel-title">Les plus commandés</div><div class="panel-caption">Vos produits populaires</div></div><button class="text-link" type="button" data-go="products">Tout voir →</button></div>
+              <div class="popular-list" id="popular-list"></div>
+            </section>
+          </div>
+
+          <section class="panel orders-panel">
+            <div class="panel-head"><div><div class="panel-title">Commandes récentes</div><div class="panel-caption">Suivez les dernières commandes de vos clients</div></div><button class="text-link" type="button" data-go="orders">Toutes les commandes →</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Commande</th><th>Client</th><th>Articles</th><th>Total</th><th>Paiement</th><th>Statut</th><th></th></tr></thead><tbody id="recent-orders"></tbody></table></div>
+          </section>
+        </section>
+
+        <section class="page" id="page-orders">
+          <div class="page-heading">
+            <div><div class="eyebrow">Votre activité</div><h1>Commandes</h1><p class="subtitle">Retrouvez et gérez toutes les commandes de votre boutique.</p></div>
+          </div>
+          <section class="panel">
+            <div class="toolbar">
+              <div class="filter-row" id="order-filters">
+                <button class="filter-chip active" type="button" data-filter="all">Toutes</button>
+                <button class="filter-chip" type="button" data-filter="new">Nouvelles</button>
+                <button class="filter-chip" type="button" data-filter="preparing">En préparation</button>
+                <button class="filter-chip" type="button" data-filter="ready">Prêtes</button>
+                <button class="filter-chip" type="button" data-filter="done">Terminées</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px"><button class="secondary-button" type="button" id="refresh-orders">Actualiser</button><input class="search-input" id="order-search" type="search" placeholder="Rechercher une commande…" aria-label="Rechercher une commande"></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Commande</th><th>Client</th><th>Articles</th><th>Type</th><th>Total</th><th>Paiement</th><th>Statut</th><th>Action</th></tr></thead><tbody id="all-orders"></tbody></table></div>
+          </section>
+        </section>
+
+        <section class="page" id="page-products">
+          <div class="page-heading">
+            <div><div class="eyebrow">Votre catalogue</div><h1>Produits</h1><p class="subtitle">Gérez les produits affichés dans votre boutique en ligne.</p></div>
+            <button class="primary-button" type="button" id="add-product-button">＋ <span>Ajouter un produit</span></button>
+          </div>
+          <div class="toolbar" style="border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:14px">
+            <div class="filter-row" id="product-filters"></div>
+            <input class="search-input" id="product-search" type="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit">
+          </div>
+          <div class="products-grid" id="products-grid"></div>
+        </section>
+
+        <section class="page" id="page-admin">
+          <div class="page-heading">
+            <div><div class="eyebrow">Console KwikCommande</div><h1>Administration plateforme</h1><p class="subtitle">Supervisez les boutiques, leur activité et leur accès à la plateforme.</p></div>
+            <div style="display:flex;gap:8px"><button class="primary-button" type="button" id="add-shop-button">＋ <span>Ajouter une boutique</span></button></div>
+          </div>
+          <div class="admin-banner"><strong>Administration de la plateforme.</strong> Transmettez les invitations aux commerçants par un canal privé. Les paiements Mobile Money restent en mode démonstration.</div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-label"><span>Boutiques inscrites</span><span class="stat-icon">▣</span></div><div class="stat-value" id="admin-shop-count">0</div><div class="stat-trend neutral">Tous les espaces marchands</div></article>
+            <article class="stat-card"><div class="stat-label"><span>Boutiques actives</span><span class="stat-icon">◉</span></div><div class="stat-value" id="admin-active-count">0</div><div class="stat-trend neutral">Peuvent recevoir des commandes</div></article>
+            <article class="stat-card"><div class="stat-label"><span>Commandes plateforme</span><span class="stat-icon">▤</span></div><div class="stat-value" id="admin-order-count">0</div><div class="stat-trend neutral">Toutes boutiques confondues</div></article>
+            <article class="stat-card"><div class="stat-label"><span>Volume de commandes</span><span class="stat-icon">◈</span></div><div class="stat-value" id="admin-volume">0 FCFA</div><div class="stat-trend neutral">Montant cumulé des commandes</div></article>
+          </div>
+          <div class="admin-banner" id="admin-payment-summary"></div>
+          <section class="panel orders-panel">
+            <div class="panel-head"><div><div class="panel-title">Boutiques clientes</div><div class="panel-caption">Gérez les espaces marchands, leurs invitations et leur disponibilité.</div></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Boutique</th><th>Activité</th><th>Produits</th><th>Commandes</th><th>Mobile money</th><th>Abonnement</th><th>État</th><th>Actions</th></tr></thead><tbody id="admin-shops"></tbody></table></div>
+          </section>
+        </section>
+
+        <section class="page active" id="page-storefront">
+          <div class="storefront-page">
+            <div class="storefront-top">
+              <div class="customer-brand"><span class="customer-logo">K</span><span>Kwik<span style="color:var(--green)">Commande</span></span></div>
+              <div style="display:flex;align-items:center;gap:8px"><select class="shop-picker" id="customer-shop-select" aria-label="Choisir une boutique"></select><button class="secondary-button" type="button" data-go="tracking">Suivre une commande</button><button class="secondary-button" type="button" data-go="dashboard">← Espace marchand</button></div>
+            </div>
+            <section class="storefront-hero">
+              <div class="open-label"><span></span><span id="customer-store-open">Ouvert actuellement</span></div>
+              <h1 id="customer-store-name">Le Grill de Porto-Novo</h1>
+              <p id="customer-store-details"></p>
+            </section>
+            <div class="storefront-inner">
+              <div class="store-controls">
+                <div class="customer-categories" id="customer-categories"></div>
+                <button class="customer-cart" type="button" id="open-cart">🛒 Panier <span id="cart-count">(0)</span></button>
+              </div>
+              <div class="customer-products" id="customer-products"></div>
+              <p class="demo-note">Les commandes sont enregistrées par KwikCommande. Les paiements mobiles sont actuellement simulés.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-tracking">
+          <div class="page-heading">
+            <div><div class="eyebrow">Suivi client</div><h1>Suivre une commande</h1><p class="subtitle">Saisissez la référence reçue sur WhatsApp et le numéro utilisé lors de la commande.</p></div>
+            <button class="secondary-button" type="button" data-go="storefront">← Retour à la boutique</button>
+          </div>
+          <section class="panel tracking-panel">
+            <form class="form-grid tracking-form" id="tracking-form">
+              <label class="form-label">Référence de commande<input class="form-input" id="tracking-order-id" required maxlength="20" placeholder="KC-ABC123DEF456" autocomplete="off"></label>
+              <label class="form-label">Téléphone de la commande<input class="form-input" id="tracking-phone" type="tel" required maxlength="25" placeholder="01 90 00 00 00" autocomplete="tel"></label>
+              <button class="primary-button" type="submit">Rechercher</button>
+            </form>
+            <p class="tracking-error" id="tracking-error" role="status" aria-live="polite"></p>
+            <div id="tracking-result" aria-live="polite"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="overlay" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+    <form class="modal" id="product-form">
+      <div class="modal-head"><h2 class="modal-title" id="product-modal-title">Ajouter un produit</h2><button class="close-button" type="button" data-close="product-modal" aria-label="Fermer">×</button></div>
+      <input type="hidden" id="product-id">
+      <div class="form-grid">
+        <label class="form-label">Nom du produit<input class="form-input" id="product-name" required maxlength="70" placeholder="Ex. Poulet braisé"></label>
+        <label class="form-label">Description<input class="form-input" id="product-description" maxlength="120" placeholder="Une courte description"></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label class="form-label">Prix (FCFA)<input class="form-input" id="product-price" type="number" min="50" step="50" required placeholder="2500"></label>
+          <label class="form-label">Catégorie<select class="form-select" id="product-category"><option>Grillades</option><option>Fast-Food</option><option>Boissons</option><option>Desserts</option><option>Autre</option></select></label>
+        </div>
+        <label class="form-label">Emoji / illustration<input class="form-input" id="product-emoji" maxlength="4" value="🍽️" aria-label="Emoji du produit"></label>
+      </div>
+      <div class="modal-actions"><button class="secondary-button" type="button" data-close="product-modal">Annuler</button><button class="primary-button" type="submit">Enregistrer</button></div>
+    </form>
+  </div>
+
+  <div class="overlay" id="cart-modal" role="dialog" aria-modal="true" aria-labelledby="cart-modal-title">
+    <div class="modal">
+      <div class="modal-head"><h2 class="modal-title" id="cart-modal-title">Votre panier</h2><button class="close-button" type="button" data-close="cart-modal" aria-label="Fermer">×</button></div>
+      <div id="cart-content"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="shop-modal" role="dialog" aria-modal="true" aria-labelledby="shop-modal-title">
+    <form class="modal" id="shop-form">
+      <div class="modal-head"><h2 class="modal-title" id="shop-modal-title">Créer une boutique et inviter son gérant</h2><button class="close-button" type="button" data-close="shop-modal" aria-label="Fermer">×</button></div>
+      <div class="admin-banner">Une invitation unique, valable 72 heures, sera générée. Transmettez son lien au gérant par un canal privé.</div>
+      <div class="form-grid">
+        <label class="form-label">Nom de la boutique<input class="form-input" id="new-shop-name" required maxlength="70" placeholder="Ex. Chez Awa"></label>
+        <label class="form-label">E-mail du gérant<input class="form-input" id="new-shop-email" type="email" required maxlength="254" placeholder="gerant@exemple.com"></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label class="form-label">Type d'activité<select class="form-select" id="new-shop-kind"><option value="restaurant">Restaurant</option><option value="shop">Boutique</option></select></label>
+          <label class="form-label">Ville<input class="form-input" id="new-shop-city" required maxlength="50" value="Porto-Novo"></label>
+        </div>
+        <label class="form-label">Spécialité / description<input class="form-input" id="new-shop-owner" maxlength="160" placeholder="Ex. Cuisine locale et grillades"></label>
+        <label class="form-label">Forfait démo<select class="form-select" id="new-shop-plan"><option>Découverte</option><option>Croissance</option><option>Pro</option></select></label>
+      </div>
+      <div class="login-error" id="invitation-result" role="status" aria-live="polite"></div>
+      <div class="modal-actions"><button class="secondary-button" type="button" data-close="shop-modal">Annuler</button><button class="primary-button" type="submit">Créer la boutique</button></div>
+    </form>
+  </div>
+
+  <div class="overlay" id="admin-login-modal" role="dialog" aria-modal="true" aria-labelledby="admin-login-title">
+    <form class="modal login-modal" id="admin-login-form">
+      <div class="modal-head"><h2 class="modal-title" id="admin-login-title">Connexion</h2><button class="close-button" type="button" data-close="admin-login-modal" aria-label="Fermer">×</button></div>
+      <p class="subtitle" style="margin:0 0 16px">Connectez-vous avec votre compte KwikCommande.</p>
+      <div class="form-grid">
+        <label class="form-label">E-mail ou identifiant administrateur<input class="form-input" id="admin-username" name="username" autocomplete="username" required></label>
+        <label class="form-label">Mot de passe<input class="form-input" id="admin-password" name="password" type="password" autocomplete="current-password" required></label>
+      </div>
+      <p class="login-error" id="admin-login-error" role="alert"></p>
+      <div class="modal-actions"><button class="primary-button" type="submit" id="admin-login-submit">Se connecter</button></div>
+    </form>
+  </div>
+
+  <div class="overlay" id="invite-accept-modal" role="dialog" aria-modal="true" aria-labelledby="invite-accept-title">
+    <form class="modal login-modal" id="invite-accept-form">
+      <div class="modal-head"><h2 class="modal-title" id="invite-accept-title">Activer le compte marchand</h2></div>
+      <p class="subtitle" style="margin:0 0 16px">Choisissez votre nom et un mot de passe d'au moins 12 caractères.</p>
+      <div class="form-grid">
+        <label class="form-label">Nom complet<input class="form-input" id="invite-display-name" required maxlength="80" autocomplete="name"></label>
+        <label class="form-label">Nouveau mot de passe<input class="form-input" id="invite-password" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></label>
+      </div>
+      <p class="login-error" id="invite-error" role="alert"></p>
+      <div class="modal-actions"><button class="primary-button" type="submit" id="invite-submit">Activer mon compte</button></div>
+    </form>
+  </div>
+
+  <div class="overlay" id="invite-link-modal" role="dialog" aria-modal="true" aria-labelledby="invite-link-title">
+    <div class="modal">
+      <div class="modal-head"><h2 class="modal-title" id="invite-link-title">Lien d'invitation</h2><button class="close-button" type="button" data-close="invite-link-modal" aria-label="Fermer">×</button></div>
+      <p class="subtitle">Transmettez ce lien au gérant par un canal privé. Il est à usage unique et expire après 72 heures.</p>
+      <p id="renewed-invitation-link" class="tracking-error"></p>
+      <div class="modal-actions"><button class="secondary-button" type="button" id="copy-renewed-invitation">Copier le lien</button><button class="primary-button" type="button" data-close="invite-link-modal">Terminé</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="shop-qr-modal" role="dialog" aria-modal="true" aria-labelledby="shop-qr-title">
+    <div class="modal shop-qr-modal">
+      <div class="modal-head"><h2 class="modal-title" id="shop-qr-title">QR code de la boutique</h2><button class="close-button" type="button" data-close="shop-qr-modal" aria-label="Fermer">×</button></div>
+      <p class="subtitle">Scannez ce code pour ouvrir la page de commande de <strong id="shop-qr-name"></strong>.</p>
+      <div class="shop-qr-preview"><img id="shop-qr-image" alt="" width="240" height="240"></div>
+      <a id="shop-qr-url" class="shop-qr-url" target="_blank" rel="noopener"></a>
+      <div class="modal-actions"><a class="secondary-button" id="download-shop-qr" download>Télécharger PNG</a><button class="primary-button" type="button" data-close="shop-qr-modal">Terminé</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
